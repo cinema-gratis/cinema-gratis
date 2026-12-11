@@ -1,0 +1,45 @@
+name: Aggiorna Cinema Gratis
+
+on:
+  schedule:
+    - cron: "40 4 * * *"   # ogni giorno alle 05:40 UTC (06:40 d'inverno, 07:40 d'estate in Italia)
+  workflow_dispatch:        # avvio a mano dalla scheda Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # la cache tiene gli abbinamenti già trovati e l'elenco di ieri (per il bollino NUOVO)
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: dati-${{ github.run_id }}
+          restore-keys: dati-
+      - name: Scarica i dati e crea la pagina
+        run: python aggiorna.py
+      - name: Prepara il sito
+        run: cp index.html web/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: pubblica
+        uses: actions/deploy-pages@v4

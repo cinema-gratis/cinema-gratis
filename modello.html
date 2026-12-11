@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinema Gratis</title>
+<meta name="theme-color" content="#0b0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cinema">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="icon" href="icona-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--sfondo:#0b0a0f;--velluto:#5a0f1c;--oro:#e8b64c;--testo:#f2ece0;--tenue:#a89f91;--carta:#17151d;--imdb:#f5c518}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#3a0a14 0%,var(--sfondo) 70%) fixed;color:var(--testo);font-family:Inter,system-ui,sans-serif}
+  header{text-align:center;padding:28px 16px 10px;position:relative}
+  .insegna{display:inline-block;padding:10px 34px 4px;border:3px solid var(--oro);border-radius:10px;
+    box-shadow:0 0 0 6px #0b0a0f,0 0 0 8px var(--oro),0 0 40px rgba(232,182,76,.35);background:#120d0a;position:relative}
+  .insegna h1{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(42px,8vw,78px);letter-spacing:6px;margin:0;line-height:1;
+    color:#fff3d6;text-shadow:0 0 8px #ffb347,0 0 22px #ff7b00}
+  .luci{display:flex;justify-content:space-between;gap:6px;margin:6px 0 4px}
+  .luci i{width:9px;height:9px;border-radius:50%;background:#ffd98a;box-shadow:0 0 8px #ffc04d;animation:luce 1.4s infinite}
+  .luci i:nth-child(odd){animation-delay:.7s}
+  @keyframes luce{50%{opacity:.25}}
+  .sotto{color:var(--tenue);font-size:13px;margin-top:14px}
+  nav.schede{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
+  nav.schede button{font-family:"Bebas Neue",sans-serif;font-size:24px;letter-spacing:2px;background:transparent;color:var(--tenue);
+    border:0;border-bottom:3px solid transparent;padding:4px 18px;cursor:pointer}
+  nav.schede button.attiva{color:var(--oro);border-color:var(--oro)}
+  .filtri{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:5;
+    background:rgba(11,10,15,.92);backdrop-filter:blur(6px);border-bottom:1px solid #2a2530}
+  .chip{background:var(--carta);color:var(--testo);border:1px solid #332d3a;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+  .chip.on{background:var(--oro);color:#1a1206;border-color:var(--oro);font-weight:600}
+  select,input[type=search]{background:var(--carta);color:var(--testo);border:1px solid #332d3a;border-radius:8px;padding:6px 10px;font-size:13px}
+  label.voto{font-size:13px;color:var(--tenue);display:flex;align-items:center;gap:6px}
+  label.voto b{color:var(--imdb);min-width:28px}
+  main{max-width:1400px;margin:0 auto;padding:16px}
+  .conteggio{color:var(--tenue);font-size:13px;margin:4px 4px 14px}
+  .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+  .film{background:var(--carta);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .15s}
+  .film:hover{transform:translateY(-4px)}
+  .locandina{position:relative;aspect-ratio:2/3;background:linear-gradient(160deg,var(--velluto),#1c0910);display:flex;align-items:center;justify-content:center;text-align:center}
+  .locandina img{width:100%;height:100%;object-fit:cover;display:block}
+  .locandina .finta{font-family:"Bebas Neue",sans-serif;font-size:28px;letter-spacing:1px;padding:14px;color:#ffe6b0;text-shadow:0 2px 8px #000}
+  .imdb{position:absolute;top:8px;left:8px;background:var(--imdb);color:#000;font-weight:800;border-radius:6px;padding:3px 7px;font-size:14px;
+    box-shadow:0 2px 8px rgba(0,0,0,.5);text-decoration:none}
+  .imdb small{font-weight:600;font-size:10px;margin-left:3px}
+  .imdb.nd{background:#3a3540;color:#bbb}
+  .orario{position:absolute;bottom:0;left:0;right:0;padding:24px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.9));
+    display:flex;justify-content:space-between;align-items:flex-end;font-weight:800}
+  .orario .ora{font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:1px;color:#fff}
+  .orario .canale{font-size:12px;background:rgba(255,255,255,.14);padding:3px 8px;border-radius:6px}
+  .nuovo,.inonda{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px}
+  .nuovo{background:#2fbf71;color:#04130a}
+  .inonda{background:#e53946;color:#fff;animation:luce 1.6s infinite}
+  .info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .info h3{margin:0;font-size:15px;line-height:1.25}
+  .meta{color:var(--tenue);font-size:12px}
+  .trama{font-size:12.5px;color:#d6cfc3;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .trama.aperta{-webkit-line-clamp:unset}
+  .piatt{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:6px}
+  .piatt a.prime{background:#1a98ff;color:#fff}
+  .chip.prime.on{background:#1a98ff;border-color:#1a98ff;color:#fff}
+  .piatt a{font-size:11.5px;text-decoration:none;color:#1a1206;background:var(--oro);padding:3px 8px;border-radius:6px;font-weight:600}
+  .vuoto{text-align:center;color:var(--tenue);padding:60px 0}
+  footer{color:#6f6878;font-size:11.5px;text-align:center;padding:30px 16px}
+  footer a{color:#8f879a}
+  @media (max-width:520px){
+    header{padding-top:max(18px,env(safe-area-inset-top))}
+    .filtri{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .filtri::-webkit-scrollbar{display:none}
+    .filtri>*{flex:0 0 auto}
+    main{padding:12px 10px}
+  }
+  @media (max-width:520px){.griglia{grid-template-columns:repeat(2,1fr);gap:12px}.info h3{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="insegna">
+    <div class="luci"></div>
+    <h1>Cinema Gratis</h1>
+    <div class="luci"></div>
+  </div>
+  <div class="sotto" id="sotto"></div>
+</header>
+<nav class="schede">
+  <button data-s="tv" class="attiva">In TV</button>
+  <button data-s="streaming">In streaming</button>
+</nav>
+<div class="filtri" id="filtri"></div>
+<main>
+  <div class="conteggio" id="conteggio"></div>
+  <div class="griglia" id="griglia"></div>
+</main>
+<footer>
+  Guida TV: iptv-epg.org, epgshare01 · Piattaforme e locandine: JustWatch · Voti: dataset ufficiali IMDb.<br>
+  I voti IMDb sono quelli del giorno dell'ultimo aggiornamento. Controlla sempre gli orari sul canale.
+</footer>
+<script>
+const DATI = /*DATI*/null;
+document.querySelectorAll('.luci').forEach(d=>d.innerHTML='<i></i>'.repeat(14));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stato = {scheda:'tv', giorno:0, fascia:'tutte', canale:'', minVoto:0, ordina:'ora', piatt:'', cerca:'', soloNuovi:false};
+const FASCE = {tutte:['Tutto',0,24*60], giorno:['Giorno',5*60,19*60], prima:['Prima serata',19*60+45,22*60+45], seconda:['Seconda serata',22*60+45,29*60]};
+$('#sotto').textContent = `Aggiornato il ${DATI.aggiornato}`;
+{ const [g,m,a]=DATI.aggiornato.slice(0,10).split('/'); if((Date.now()-new Date(`${a}-${m}-${g}T12:00`))/864e5>1.5)
+  $('#sotto').innerHTML += ' · <b style="color:#ff6b6b">dati vecchi: lancia aggiorna.py</b>'; }
+// se l'ultimo giorno della guida è oggi, parti da quello
+if(DATI.giorni.length>1 && etichettaGiorno(DATI.giorni[1]).startsWith('Oggi')) stato.giorno=1;
+
+// Ordine per voto «pesato»: pochi voti contano meno (stessa idea della classifica IMDb)
+function punteggio(f){ if(!f.voto) return 0; const m=3000, C=6.3, v=f.voti||0; return v/(v+m)*f.voto + m/(v+m)*C; }
+const perVoto = (x,y) => punteggio(y)-punteggio(x);
+function etichettaGiorno(g){
+  const d=new Date(), iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+  const oggi=iso(d), domani=iso(new Date(d.getTime()+864e5)), ieri=iso(new Date(d.getTime()-864e5));
+  const nome = g===oggi?'Oggi':g===domani?'Domani':g===ieri?'Stanotte':'';
+  return `${nome} ${g.slice(8,10)}/${g.slice(5,7)}`.trim();
+}
+function minuti(hhmm){const [h,m]=hhmm.split(':').map(Number);let t=h*60+m;return t<5*60?t+24*60:t}
+function inOnda(f){
+  if(!f.durata) return false;
+  const i=new Date(f.inizio_ts), fine=new Date(i.getTime()+f.durata*60000), ora=new Date();
+  return ora>=i && ora<fine;
+}
+function voto(f){
+  return f.voto ? `<a class="imdb" href="https://www.imdb.com/title/${f.imdb}/" target="_blank" rel="noopener">★ ${f.voto.toFixed(1)}<small>${f.voti>=1000?Math.round(f.voti/1000)+'k':f.voti}</small></a>`
+                : `<span class="imdb nd">IMDb n.d.</span>`;
+}
+function locandina(f, extra){
+  const img = f.poster ? `<img loading="lazy" src="${esc(f.poster)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'finta',textContent:${esc(JSON.stringify(f.titolo))}}))">`
+                       : `<div class="finta">${esc(f.titolo)}</div>`;
+  return `<div class="locandina">${img}${voto(f)}${extra}</div>`;
+}
+function meta(f){
+  return [f.anno, f.genere, f.durata ? f.durata+' min' : ''].filter(Boolean).join(' · ');
+}
+function scheda(f){
+  const tv = stato.scheda==='tv';
+  const extra = tv ? `<div class="orario"><span class="ora">${f.inizio}</span><span class="canale">${esc(f.canale)}</span></div>${inOnda(f)?'<span class="inonda">IN ONDA</span>':''}`
+                   : (f.nuovo ? '<span class="nuovo">NUOVO</span>' : '');
+  const piatt = tv ? '' : `<div class="piatt">${f.piattaforme.map(p=>`<a class="${p.nome==='Prime Video'?'prime':''}" href="${esc(p.link)}" target="_blank" rel="noopener">▶ ${esc(p.nome)}${p.nome==='Prime Video'?' (abbonamento)':''}</a>`).join('')}</div>`;
+  return `<article class="film">${locandina(f, extra)}<div class="info"><h3>${esc(f.titolo)}</h3>
+    <div class="meta">${esc(meta(f))}</div>${f.regia?`<div class="meta">Regia: ${esc(f.regia)}</div>`:''}
+    ${f.trama?`<div class="trama" onclick="this.classList.toggle('aperta')">${esc(f.trama)}</div>`:''}${piatt}</div></article>`;
+}
+function filtri(){
+  const tv = stato.scheda==='tv';
+  let h = '';
+  if(tv){
+    h += DATI.giorni.map((g,i)=>`<button class="chip ${stato.giorno===i?'on':''}" data-giorno="${i}">${etichettaGiorno(g)}</button>`).join('');
+    h += Object.entries(FASCE).map(([k,v])=>`<button class="chip ${stato.fascia===k?'on':''}" data-fascia="${k}">${v[0]}</button>`).join('');
+    const canali=[...new Map(DATI.tv.map(f=>[f.canale,f.lcn])).entries()].sort((a,b)=>a[1]-b[1]);
+    h += `<select id="canale"><option value="">Tutti i canali</option>${canali.map(([c,n])=>`<option ${stato.canale===c?'selected':''} value="${esc(c)}">${n} · ${esc(c)}</option>`).join('')}</select>`;
+    h += `<select id="ordina"><option value="ora" ${stato.ordina==='ora'?'selected':''}>Per orario</option><option value="voto" ${stato.ordina==='voto'?'selected':''}>Per voto IMDb</option></select>`;
+  } else {
+    const conta={}; DATI.streaming.forEach(f=>f.piattaforme.forEach(p=>conta[p.nome]=(conta[p.nome]||0)+1));
+    const ps=Object.entries(conta).sort((a,b)=>(b[0]==='Prime Video')-(a[0]==='Prime Video')||b[1]-a[1]);
+    h += `<button class="chip ${!stato.piatt?'on':''}" data-piatt="">Tutte</button><button class="chip ${stato.piatt==='__gratis'?'on':''}" data-piatt="__gratis">Solo gratis</button>` + ps.map(([p,n])=>`<button class="chip ${p==='Prime Video'?'prime':''} ${stato.piatt===p?'on':''}" data-piatt="${esc(p)}">${esc(p)} (${n})</button>`).join('');
+    h += `<button class="chip ${stato.soloNuovi?'on':''}" data-nuovi="1">Solo nuovi</button>`;
+    h += `<input type="search" id="cerca" placeholder="Cerca titolo…" value="${esc(stato.cerca)}">`;
+    h += `<select id="ordina"><option value="voto" ${stato.ordina==='voto'?'selected':''}>Per voto IMDb</option><option value="pop" ${stato.ordina==='pop'?'selected':''}>Più popolari</option></select>`;
+  }
+  h += `<label class="voto">IMDb min <input type="range" id="minVoto" min="0" max="9" step="0.5" value="${stato.minVoto}"><b>${stato.minVoto||'—'}</b></label>`;
+  $('#filtri').innerHTML = h;
+}
+function disegna(){
+  const tv = stato.scheda==='tv';
+  let lista;
+  if(tv){
+    const g = DATI.giorni[stato.giorno], [, da, a] = FASCE[stato.fascia];
+    lista = DATI.tv.filter(f=>f.giorno===g && (!stato.canale||f.canale===stato.canale) && minuti(f.inizio)>=da && minuti(f.inizio)<a);
+    if(stato.ordina==='voto') lista=[...lista].sort(perVoto);
+  } else {
+    const q = stato.cerca.trim().toLowerCase();
+    lista = DATI.streaming.filter(f=>(!stato.piatt||(stato.piatt==='__gratis'?f.piattaforme.some(p=>p.nome!=='Prime Video'):f.piattaforme.some(p=>p.nome===stato.piatt))) && (!stato.soloNuovi||f.nuovo)
+      && (!q || (f.titolo||'').toLowerCase().includes(q) || (f.titolo_originale||'').toLowerCase().includes(q)));
+    if(stato.ordina==='voto') lista=[...lista].sort(perVoto);
+  }
+  if(stato.minVoto) lista = lista.filter(f=>(f.voto||0)>=stato.minVoto);
+  $('#conteggio').textContent = `${lista.length} film`;
+  $('#griglia').innerHTML = lista.length ? lista.map(scheda).join('') : '<div class="vuoto">Nessun film con questi filtri.</div>';
+}
+function tutto(){filtri();disegna()}
+document.querySelector('nav.schede').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('nav.schede button').forEach(x=>x.classList.toggle('attiva',x===b));
+  stato.scheda=b.dataset.s; stato.ordina = stato.scheda==='tv'?'ora':'voto'; tutto();
+});
+$('#filtri').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.giorno!==undefined) stato.giorno=+b.dataset.giorno;
+  if(b.dataset.fascia) stato.fascia=b.dataset.fascia;
+  if(b.dataset.piatt!==undefined) stato.piatt=b.dataset.piatt;
+  if(b.dataset.nuovi) stato.soloNuovi=!stato.soloNuovi;
+  tutto();
+});
+$('#filtri').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='minVoto'){stato.minVoto=+t.value; t.nextElementSibling.textContent=stato.minVoto||'—'; disegna();}
+  if(t.id==='cerca'){stato.cerca=t.value; disegna();}
+});
+$('#filtri').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='canale'){stato.canale=t.value; disegna();}
+  if(t.id==='ordina'){stato.ordina=t.value; disegna();}
+});
+// Di sera parte dalla prima serata
+if(new Date().getHours()>=18) stato.fascia='prima';
+tutto();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
