@@ -19,6 +19,7 @@ import threading
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -333,6 +334,54 @@ def film_in_streaming(quanti: int = 500, filtro: dict | None = None, scegli=offe
     return film
 
 
+# ---------- IMDb come riserva per locandine (e id) ----------
+IMDB_SUGG = "https://v2.sg.media-imdb.com/suggestion/{l}/{q}.json"
+
+
+def _imdb_suggerimenti(testo: str) -> list[dict]:
+    testo = testo.strip().lower()
+    url = IMDB_SUGG.format(l=urllib.parse.quote((norm(testo) or "x")[0]), q=urllib.parse.quote(testo))
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+        return json.load(r).get("d", [])
+
+
+def _img_piccola(url: str | None) -> str | None:
+    # le immagini IMDb sono enormi: chiedo una versione larga 380 px
+    return re.sub(r"\._V1_.*\.jpg$", "._V1_QL75_UX380_.jpg", url) if url else None
+
+
+def riserva_imdb(f: dict, cache: dict) -> None:
+    """Completa locandina (e id IMDb) dove JustWatch non li ha dati."""
+    if f.get("poster"):
+        return
+    if f.get("imdb"):
+        chiave = "id|" + f["imdb"]
+    else:
+        chiave = f"t|{norm(f['titolo'])}|{f.get('anno') or ''}"
+    if chiave not in cache:
+        try:
+            risultati = _imdb_suggerimenti(f["imdb"] or f["titolo"])
+        except Exception:
+            return  # errore di rete: non lo metto in cache, riprovo domani
+        trovato = None
+        if f.get("imdb"):
+            trovato = next((x for x in risultati if x.get("id") == f["imdb"]), None)
+        else:
+            film = [x for x in risultati if x.get("qid") in ("movie", "tvMovie")]
+            if film:
+                x = film[0]
+                stesso_titolo = norm(x.get("l", "")) == norm(f["titolo"])
+                anno_ok = f.get("anno") and x.get("y") and abs(x["y"] - f["anno"]) <= (1 if stesso_titolo else 0)
+                primo = risultati[0] is x
+                if (stesso_titolo and (anno_ok or not f.get("anno"))) or (anno_ok and primo):
+                    trovato = x
+        cache[chiave] = {"imdb": trovato["id"], "poster": _img_piccola((trovato.get("i") or {}).get("imageUrl"))} if trovato else None
+    r = cache[chiave]
+    if r:
+        f["imdb"] = f.get("imdb") or r["imdb"]
+        f["poster"] = r["poster"]
+
+
 # ---------- voti IMDb ----------
 def voti_imdb(ids: set[str]) -> dict[str, tuple[float, int]]:
     f = scarica(IMDB_RATINGS, CACHE / "title.ratings.tsv.gz", max_ore=20)
@@ -411,6 +460,16 @@ def main() -> None:
     ieri_ids = set(prec.get("ids_ieri", []))
     for f in stream:
         f["nuovo"] = bool(ieri_ids) and f["id"] not in ieri_ids
+
+    mancanti = [f for f in tv + stream if not f.get("poster")]
+    if mancanti:
+        print(f"Locandine mancanti: {len(mancanti)}, le cerco su IMDb...")
+        cache_imdb_file = CACHE / "imdb_locandine.json"
+        cache_imdb = json.loads(cache_imdb_file.read_text(encoding="utf-8")) if cache_imdb_file.exists() else {}
+        with cf.ThreadPoolExecutor(4) as ex:
+            list(ex.map(lambda f: riserva_imdb(f, cache_imdb), mancanti))
+        cache_imdb_file.write_text(json.dumps(cache_imdb, ensure_ascii=False), encoding="utf-8")
+        print(f"  trovate: {sum(1 for f in mancanti if f.get('poster'))}")
 
     print("Voti IMDb...")
     ids = {f["imdb"] for f in tv + stream if f.get("imdb")}

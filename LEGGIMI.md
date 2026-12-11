@@ -20,6 +20,7 @@ Oppure da terminale: `python aggiorna.py`.
 | Palinsesto TV | guide XMLTV di iptv-epg.org ed epgshare01 | ogni giorno, ~10 giorni avanti |
 | Piattaforme, locandine, id IMDb | JustWatch (interfaccia pubblica del sito, non ufficiale) | in tempo reale |
 | Voto IMDb | dataset ufficiali IMDb (`title.ratings.tsv.gz`) | ogni giorno |
+| Locandine di riserva | ricerca di IMDb (se JustWatch non ha la locandina o non risponde) | a ogni aggiornamento |
 
 Limiti noti:
 
