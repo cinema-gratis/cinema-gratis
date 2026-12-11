@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -43,3 +43,13 @@ jobs:
           path: web
       - id: pubblica
         uses: actions/deploy-pages@v4
+      # Registra un piccolo cambiamento ogni giorno: GitHub ferma gli aggiornamenti
+      # automatici dopo 60 giorni senza modifiche al repository.
+      - name: Registra l'aggiornamento del giorno
+        run: |
+          date -u +"%Y-%m-%d %H:%M UTC" > ultimo-aggiornamento.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ultimo-aggiornamento.txt
+          git commit -m "Aggiornamento automatico del giorno [skip ci]" || echo "nessuna modifica"
+          git push
