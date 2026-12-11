@@ -15,8 +15,10 @@ import html
 import json
 import re
 import sys
+import threading
 import time
 import unicodedata
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -104,17 +106,33 @@ def scarica(url: str, dest: Path, max_ore: float) -> Path | None:
         return dest if dest.exists() else None
 
 
+_jw_lock = threading.Lock()
+_jw_ultimo = [0.0]
+JW_PAUSA = 0.6  # secondi minimi tra due richieste: JustWatch blocca chi corre troppo (errore 429)
+
+
 def jw(query: str, variabili: dict) -> dict:
     corpo = json.dumps({"query": query, "variables": variabili}).encode()
-    for tentativo in range(3):
-        try:
-            req = urllib.request.Request(JW, data=corpo, headers={**UA, "Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=40) as r:
-                return json.load(r)["data"]
-        except Exception as e:
-            if tentativo == 2:
-                raise
-            time.sleep(2 + tentativo * 3)
+    for tentativo in range(7):
+        with _jw_lock:  # una richiesta alla volta, ben distanziate
+            attesa = _jw_ultimo[0] + JW_PAUSA - time.time()
+            if attesa > 0:
+                time.sleep(attesa)
+            try:
+                req = urllib.request.Request(JW, data=corpo, headers={**UA, "Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=40) as r:
+                    return json.load(r)["data"]
+            except urllib.error.HTTPError as e:
+                errore = e
+                pausa = int(e.headers.get("Retry-After") or 0) or 15 * (tentativo + 1) if e.code == 429 else 3 * (tentativo + 1)
+            except Exception as e:
+                errore, pausa = e, 3 * (tentativo + 1)
+            finally:
+                _jw_ultimo[0] = time.time()
+            if tentativo == 6:
+                raise errore
+            print(f"  ... JustWatch: {errore}, riprovo tra {pausa}s", file=sys.stderr)
+            time.sleep(min(pausa, 90))
     return {}
 
 
